@@ -10,6 +10,9 @@ import { loadEntryCatalog, withPalletTypes } from "./entry-catalog";
 import { gridRowFromSaved } from "./grid-rows";
 import { PalletEntryForm } from "./pallet-entry-form";
 import { PalletSetMessage } from "./screen-message";
+import { ScrollToPallet } from "./scroll-to-pallet";
+import { SetHistoryButton } from "./set-history-button";
+import { VoidSetForm } from "./void-set-form";
 
 export async function EditPalletSetPage({
   id,
@@ -48,26 +51,9 @@ export async function EditPalletSetPage({
   }
 
   const set = detail.data;
-  const backHref = `/app/pallet-sets/${set.id}`;
-  if (set.voided) {
-    return (
-      <PalletSetMessage
-        title="עריכת סט"
-        message="הסט מבוטל, ואי אפשר לשנות את המשטחים."
-        backHref={backHref}
-        backLabel="הסט"
-      />
-    );
-  }
-  if (!canWriteSet(actor, set.growerId, set.kind)) {
-    return (
-      <PalletSetMessage
-        title="אין הרשאה"
-        message="החשבון הזה לא יכול לערוך את הסט."
-        backHref={backHref}
-        backLabel="הסט"
-      />
-    );
+  const backHref = "/app/pallet-sets";
+  if (set.voided || !canWriteSet(actor, set.growerId, set.kind)) {
+    redirect(`/app/pallet-sets/${set.id}`);
   }
 
   const loaded = await loadEntryCatalog(actor);
@@ -77,7 +63,7 @@ export async function EditPalletSetPage({
         title="עריכת סט"
         message={loaded.message}
         backHref={backHref}
-        backLabel="הסט"
+        backLabel="מיון ראשוני"
       />
     );
   }
@@ -87,7 +73,7 @@ export async function EditPalletSetPage({
         title="עריכת סט"
         message="כדי לערוך סט צריך מגדל פעיל."
         backHref={backHref}
-        backLabel="הסט"
+        backLabel="מיון ראשוני"
       />
     );
   }
@@ -100,16 +86,17 @@ export async function EditPalletSetPage({
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 pb-16">
-      <BackLink href={backHref} label="הסט" />
-      <h1 className="text-3xl font-semibold tracking-tight">
-        עריכת אסמכתא{" "}
-        <bdi dir="ltr" className="tabular-nums">
-          {set.referenceNumber}
-        </bdi>
-      </h1>
-      <p className="text-base leading-normal text-muted">
-        אפשר להוסיף, לערוך ולהסיר כמה משטחים, ולשמור פעם אחת.
-      </p>
+      <ScrollToPallet />
+      <BackLink href={backHref} label="מיון ראשוני" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight">
+          אסמכתא{" "}
+          <bdi dir="ltr" className="tabular-nums">
+            {set.referenceNumber}
+          </bdi>
+        </h1>
+        <SetHistoryButton setId={set.id} />
+      </div>
       <PalletEntryForm
         mode="edit"
         setId={set.id}
@@ -128,10 +115,14 @@ export async function EditPalletSetPage({
         commonYieldIds={catalog.commonYieldIds}
         commonPackageIds={catalog.commonPackageIds}
         commonPalletTypeIds={catalog.commonPalletTypeIds}
+        canCreateYield={canWriteReference(actor, "yield_types")}
+        canCreatePackage={canWriteReference(actor, "package_types")}
+        canCreatePalletType={canWriteReference(actor, "pallet_types")}
         canAddRows={canAddRows}
         createdField={createdField}
         createdId={createdId}
       />
+      <VoidSetForm id={set.id} revision={set.revision} />
     </main>
   );
 }

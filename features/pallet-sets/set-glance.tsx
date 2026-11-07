@@ -46,6 +46,10 @@ export function SetGlance({
   canVoid: boolean;
   pallets: GlancePallet[];
 }): ReactNode {
+  const setHref = canVoid
+    ? `/app/pallet-sets/${setId}/edit`
+    : `/app/pallet-sets/${setId}`;
+
   return (
     <aside className="flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-surface">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
@@ -62,7 +66,7 @@ export function SetGlance({
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Link
-              href={`/app/pallet-sets/${setId}`}
+              href={setHref}
               className="inline-flex min-h-11 items-center text-base font-medium text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               כניסה לסט
@@ -92,7 +96,7 @@ export function SetGlance({
                   <tr id={`glance-pallet-${pallet.id}`} key={pallet.id}>
                     <td className={cellClassName}>
                       <Link
-                        href={`/app/pallet-sets/${setId}#pallet-${pallet.id}`}
+                        href={`${setHref}#pallet-${pallet.id}`}
                         onClick={() => {
                           document
                             .getElementById(`glance-pallet-${pallet.id}`)

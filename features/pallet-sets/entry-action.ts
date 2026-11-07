@@ -115,7 +115,7 @@ export async function savePalletSetEntryAction(
   }
 
   refreshSet(form.id);
-  redirect(`/app/pallet-sets/${form.id}`);
+  redirect(`/app/pallet-sets/${form.id}/edit`);
 }
 
 function changedHeader(

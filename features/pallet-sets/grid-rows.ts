@@ -132,6 +132,33 @@ export function gridRowFromSaved(pallet: {
   };
 }
 
+const createdGridField = /^row\.(\d+)\.(yieldTypeId|packageTypeId|palletTypeId)$/;
+
+/** Puts a name created from a grid cell back into that cell. */
+export function applyCreatedGridValue(
+  rows: GridRow[],
+  field: string | undefined,
+  id: string | undefined,
+): GridRow[] {
+  if (field === undefined || id === undefined) {
+    return rows;
+  }
+  const match = createdGridField.exec(field);
+  const indexText = match?.[1];
+  const key = match?.[2];
+  if (
+    indexText === undefined ||
+    (key !== "yieldTypeId" && key !== "packageTypeId" && key !== "palletTypeId")
+  ) {
+    return rows;
+  }
+  const index = Number(indexText);
+  if (rows[index] === undefined) {
+    return rows;
+  }
+  return rows.map((row, rowIndex) => (rowIndex === index ? { ...row, [key]: id } : row));
+}
+
 /** Restores rows the name-search draft stored. Returns null when this form did not save a grid. */
 export function gridRowsFromRecord(values: Record<string, string>): GridRow[] | null {
   if (!(GRID_ROW_COUNT in values)) {

@@ -28,6 +28,7 @@ import {
   type PalletTypeChoice,
 } from "./grid-rows";
 import { PalletGridRow } from "./pallet-grid-row";
+import { PalletHistoryButton } from "./pallet-history-button";
 
 const COLUMN_COUNT = 6;
 const MAX_CLONES = 50;
@@ -48,6 +49,9 @@ export function PalletGrid({
   commonYieldIds,
   commonPackageIds,
   commonPalletTypeIds,
+  canCreateYield,
+  canCreatePackage,
+  canCreatePalletType,
   canAddRows,
   pending,
   errorId,
@@ -64,6 +68,9 @@ export function PalletGrid({
   commonYieldIds: string[];
   commonPackageIds: string[];
   commonPalletTypeIds: string[];
+  canCreateYield: boolean;
+  canCreatePackage: boolean;
+  canCreatePalletType: boolean;
   canAddRows: boolean;
   pending: boolean;
   errorId: string;
@@ -232,6 +239,10 @@ export function PalletGrid({
       : selectedIndexes === null
         ? focusedIndex
         : null;
+  const historyPallets = (selectedIndexes ?? []).flatMap((index) => {
+    const row = rows[index];
+    return row === undefined ? [] : [{ id: row.id, palletNumber: row.palletNumber }];
+  });
 
   function copyFocusedPallet(): void {
     const sourceIndex = singleRowIndex;
@@ -314,6 +325,9 @@ export function PalletGrid({
                   commonYieldIds={commonYieldIds}
                   commonPackageIds={commonPackageIds}
                   commonPalletTypeIds={commonPalletTypeIds}
+                  canCreateYield={canCreateYield}
+                  canCreatePackage={canCreatePackage}
+                  canCreatePalletType={canCreatePalletType}
                   pending={pending}
                   errorId={errorId}
                   negativeErrorId={negativeErrorId}
@@ -403,6 +417,7 @@ export function PalletGrid({
           >
             העתקת משטח
           </button>
+          <PalletHistoryButton pallets={historyPallets} disabled={pending} />
         </div>
       ) : null}
       {selectedIndexes !== null && selectedIndexes.length > 1 ? (
@@ -440,6 +455,7 @@ export function PalletGrid({
               <p className="text-base leading-normal text-muted">
                 {selectedIndexes.length} משטחים נבחרו
               </p>
+              <PalletHistoryButton pallets={historyPallets} disabled={pending} />
               <button
                 type="button"
                 className={compactDangerButtonClassName}

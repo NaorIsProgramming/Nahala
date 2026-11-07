@@ -18,6 +18,7 @@ Actions follow the selection, and they do not all stay on screen together:
 
 - One pallet: **העתקת משטח**, with a count of how many copies. The first copy’s pallet number is the source plus one, the second is the source plus two, and so on. Copies are inserted under the source. The pallet number is the only field that changes; the rest is the same pallet.
 - Several pallets: the copy control is hidden. **הסרת המשטחים** asks before those rows leave the table.
+- One or more selected pallets: **היסטוריה** opens a popup. Each selected pallet is a separate section, headed by its pallet number. A row that has not been saved yet has no history. Focusing a cell without selecting the row does not open history.
 
 Removing one row from its row number does not ask. Removing several always does.
 

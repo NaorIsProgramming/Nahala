@@ -78,6 +78,9 @@ export async function NewPalletSetPage({
         commonYieldIds={catalog.commonYieldIds}
         commonPackageIds={catalog.commonPackageIds}
         commonPalletTypeIds={catalog.commonPalletTypeIds}
+        canCreateYield={canWriteReference(actor, "yield_types")}
+        canCreatePackage={canWriteReference(actor, "package_types")}
+        canCreatePalletType={canWriteReference(actor, "pallet_types")}
         canAddRows={canAddRows}
         defaultDate={todayInJerusalem()}
         createdField={createdField}

@@ -12,6 +12,7 @@ import { DateField } from "./date-field";
 import { savePalletSetEntryAction } from "./entry-action";
 import { FormError } from "./form-error";
 import {
+  applyCreatedGridValue,
   gridRowsFromRecord,
   NEGATIVE_NET_MESSAGE,
   previewNetGrams,
@@ -44,6 +45,9 @@ type CatalogProps = {
   commonYieldIds: string[];
   commonPackageIds: string[];
   commonPalletTypeIds: string[];
+  canCreateYield: boolean;
+  canCreatePackage: boolean;
+  canCreatePalletType: boolean;
   canAddRows: boolean;
   createdField?: string;
   createdId?: string;
@@ -109,7 +113,7 @@ export function PalletEntryForm(props: Props): ReactNode {
     }
     const restoredRows = gridRowsFromRecord(values);
     if (restoredRows) {
-      setRows(restoredRows);
+      setRows(applyCreatedGridValue(restoredRows, createdField, createdId));
     }
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [createdField, createdId]);
@@ -231,6 +235,9 @@ export function PalletEntryForm(props: Props): ReactNode {
         commonYieldIds={props.commonYieldIds}
         commonPackageIds={props.commonPackageIds}
         commonPalletTypeIds={props.commonPalletTypeIds}
+        canCreateYield={props.canCreateYield}
+        canCreatePackage={props.canCreatePackage}
+        canCreatePalletType={props.canCreatePalletType}
         canAddRows={props.canAddRows}
         pending={pending}
         errorId={errorId}

@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import { netWeightNegative } from "@/lib/services/pallet-set-input";
 
 import {
+  applyCreatedGridValue,
   clonedPalletNumber,
+  emptyGridRow,
   gridRowFromSaved,
   gridRowsFromRecord,
   GRID_ROW_COUNT,
@@ -118,5 +120,13 @@ describe("pallet grid rows", () => {
   it("restores a saved grid, including an empty one", () => {
     expect(gridRowsFromRecord({})).toBeNull();
     expect(gridRowsFromRecord({ [GRID_ROW_COUNT]: "0" })).toEqual([]);
+  });
+
+  it("writes a created type id into the grid cell that asked for it", () => {
+    const rows = [emptyGridRow("one"), emptyGridRow("two")];
+    expect(applyCreatedGridValue(rows, "row.1.packageTypeId", "package-new")[1]?.packageTypeId).toBe(
+      "package-new",
+    );
+    expect(applyCreatedGridValue(rows, "growerId", "grower")[0]?.yieldTypeId).toBe("");
   });
 });

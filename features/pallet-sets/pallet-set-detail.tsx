@@ -13,7 +13,6 @@ import { listActiveReference } from "@/lib/services/reference-data";
 import { getPalletSet, listCommonNameIds, listSetGrowers } from "@/lib/services/pallet-sets";
 
 import { AddPalletForm } from "./add-pallet-form";
-import { secondaryButtonClassName } from "./classes";
 import { formatFullDate } from "./dates";
 import { PalletTable } from "./pallet-table";
 import { PalletSetMessage } from "./screen-message";
@@ -59,6 +58,9 @@ export async function PalletSetDetailPage({
 
   const set = detail.data;
   const canChange = !set.voided && canWriteSet(actor, set.growerId, set.kind);
+  if (canChange) {
+    redirect(editHref(set.id, createdField, createdId));
+  }
   const [formOptions, growers] = await Promise.all([
     canChange ? loadFormOptions(actor) : Promise.resolve(null),
     canChange ? listSetGrowers(actor) : Promise.resolve(null),
@@ -111,14 +113,7 @@ export async function PalletSetDetailPage({
         subjectId={set.id}
         accessibleName="היסטוריה של הסט"
       />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold tracking-tight">משטחים</h2>
-        {canChange ? (
-          <Link href={`/app/pallet-sets/${set.id}/edit`} className={secondaryButtonClassName}>
-            עריכת משטחים
-          </Link>
-        ) : null}
-      </div>
+      <h2 className="text-xl font-semibold tracking-tight">משטחים</h2>
       <PalletTable
         pallets={set.pallets}
         setId={set.id}
@@ -160,6 +155,18 @@ export async function PalletSetDetailPage({
       {canChange ? <VoidSetForm id={set.id} revision={set.revision} /> : null}
     </main>
   );
+}
+
+function editHref(id: string, createdField?: string, createdId?: string): string {
+  const params = new URLSearchParams();
+  if (createdField !== undefined) {
+    params.set("createdField", createdField);
+  }
+  if (createdId !== undefined) {
+    params.set("createdId", createdId);
+  }
+  const query = params.toString();
+  return `/app/pallet-sets/${id}/edit${query.length > 0 ? `?${query}` : ""}`;
 }
 
 function DetailItem({ label, value }: { label: string; value: string }): ReactNode {

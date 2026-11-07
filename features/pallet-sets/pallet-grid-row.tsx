@@ -31,6 +31,9 @@ export function PalletGridRow({
   commonYieldIds,
   commonPackageIds,
   commonPalletTypeIds,
+  canCreateYield,
+  canCreatePackage,
+  canCreatePalletType,
   pending,
   errorId,
   negativeErrorId,
@@ -57,6 +60,9 @@ export function PalletGridRow({
   commonYieldIds: string[];
   commonPackageIds: string[];
   commonPalletTypeIds: string[];
+  canCreateYield: boolean;
+  canCreatePackage: boolean;
+  canCreatePalletType: boolean;
   pending: boolean;
   errorId: string;
   negativeErrorId: string;
@@ -85,6 +91,7 @@ export function PalletGridRow({
 
   return (
     <tr
+      id={row.id === null ? undefined : `pallet-${row.id}`}
       data-pallet-row={index}
       onFocusCapture={(event) => {
         const target = event.target;
@@ -163,6 +170,7 @@ export function PalletGridRow({
           cellKey={`${index}-1`}
           options={yieldTypes}
           commonIds={commonYieldIds}
+          createHref={canCreateYield ? "/app/yield-types" : undefined}
           invalid={errorField === "yieldTypeId" && errorRow === index}
           errorId={errorId}
           disabled={pending}
@@ -189,6 +197,7 @@ export function PalletGridRow({
           cellKey={`${index}-2`}
           options={packageTypes}
           commonIds={commonPackageIds}
+          createHref={canCreatePackage ? "/app/package-types" : undefined}
           invalid={errorField === "packageTypeId" && errorRow === index}
           errorId={errorId}
           disabled={pending}
@@ -213,6 +222,7 @@ export function PalletGridRow({
           cellKey={`${index}-3`}
           options={palletTypes}
           commonIds={commonPalletTypeIds}
+          createHref={canCreatePalletType ? "/app/pallet-types" : undefined}
           invalid={errorField === "palletTypeId" && errorRow === index}
           errorId={errorId}
           disabled={pending}
@@ -308,6 +318,7 @@ function TypeCell({
   invalid,
   errorId,
   disabled,
+  createHref,
   onChange,
   onEnter,
   onVertical,
@@ -323,6 +334,7 @@ function TypeCell({
   invalid: boolean;
   errorId: string;
   disabled: boolean;
+  createHref?: string;
   onChange: (value: string) => void;
   onEnter: () => void;
   onVertical: (down: boolean, shift: boolean) => void;
@@ -339,6 +351,7 @@ function TypeCell({
       portalMenu
       options={options}
       commonIds={commonIds}
+      createHref={createHref}
       required
       invalid={invalid}
       errorId={errorId}

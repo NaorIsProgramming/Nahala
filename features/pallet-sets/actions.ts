@@ -74,7 +74,7 @@ export async function createPalletSetAction(
   }
 
   revalidatePath("/app/pallet-sets");
-  redirect(`/app/pallet-sets/${created.data.id}`);
+  redirect(`/app/pallet-sets/${created.data.id}/edit`);
 }
 
 export async function addPalletAction(

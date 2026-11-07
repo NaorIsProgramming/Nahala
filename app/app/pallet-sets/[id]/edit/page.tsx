@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { EditPalletSetPage } from "@/features/pallet-sets/edit-pallet-set-page";
 
 export const metadata: Metadata = {
-  title: "עריכת סט",
+  title: "מיון ראשוני",
 };
 
 type SearchParams = Record<string, string | string[] | undefined>;
