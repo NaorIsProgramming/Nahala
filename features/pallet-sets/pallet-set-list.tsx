@@ -110,9 +110,6 @@ export async function PalletSetListPage({
         </p>
       ) : null}
       </div>
-      {!voided && canWriteAnySet(actor) ? (
-        <div id="pallet-set-import-result" className="max-h-[40%] shrink-0 space-y-3 overflow-y-auto empty:hidden" />
-      ) : null}
       <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="min-h-0 flex-1 basis-0 overflow-y-auto">
       {parsed.ok && listed?.ok && sets.length > 0 ? (

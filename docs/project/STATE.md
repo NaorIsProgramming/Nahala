@@ -31,7 +31,7 @@ Users and roles: pallet intake uses `access_grants` (global read or write, growe
 - Pallet intake task 4 is built: מיון ראשוני list with a bottom pallet glimpse, detail, one-pallet add and remove, void, the voided list, a header-only new set, and a kind change. Name fields are a five-result search. The app header has home and the screens the user can open. `/api/v1` still waits on an API-key decision.
 - Pallet intake task 5 is built: `/app/pallet-sets/new` and `/app/pallet-sets/[id]/edit` share a keyboard grid. One submit creates the set with its rows, or updates the header when it changed and sends one add/update/remove call for the rows that changed. The live preview uses the tares loaded with the form and does not clamp. A set the user can edit opens on `/edit`. There is no home tile for edit.
 - Pallet intake task 6 is built: היסטוריה on a set opens in a popup from the edit screen. Pallet history is a popup for the selected rows only, split by pallet number. Reference rows keep an inline panel. Nothing reads the audit tables until that popup or panel is opened. The read-only and voided set view stays on `/app/pallet-sets/[id]`.
-- Excel import tasks 1–3 are built. מיון ראשוני shows ייבוא מאקסל for a user who can write a set. The summary lists created sets, קבצים שדולגו, failures, conflicts, and new type names. Conflicts and new types cannot be completed yet. Next is brief 17.
+- Excel import tasks 1–3 are built. מיון ראשוני opens ייבוא מאקסל in a window for a user who can write a set. The summary lists created sets, קבצים שדולגו, failures, conflicts, and new type names. Conflicts and new types cannot be completed yet. Next is brief 17.
 
 ## Architecture map
 
