@@ -1,6 +1,6 @@
 # Pallet set Excel import
 
-Status: approved. Task 1 is done (`docs/project/tasks/14-excel-import-parse.md`). Next is task 2 (`docs/project/tasks/15-excel-import-save.md`).
+Status: approved. Tasks 1–3 are done (`docs/project/tasks/14-excel-import-parse.md`, `docs/project/tasks/15-excel-import-save.md`, `docs/project/tasks/16-excel-import-screen.md`). Next is task 4 (`docs/project/tasks/17-excel-import-types.md`).
 
 ## Goal
 
@@ -130,6 +130,8 @@ Depends on: none.
 
 ### 2. Save new sets and classify the rest
 
+Done. `importPalletSets` saves a new reference, skips an identical set, and returns conflicts and missing package or pallet types without writing them.
+
 Service `importPalletSets(actor, files)` in `lib/services/pallet-sets.ts` (or `lib/services/pallet-set-import.ts` if that file would pass ~250 lines). It uses the parser, `createReference`, and `createPalletSet`. It returns created, skipped files with reasons, failed files with reasons, and conflicts. It does not apply a conflict.
 
 Files: the service, `lib/services/pallet-set-import.test.ts`, and the parser module if a type needs exporting.
@@ -140,7 +142,7 @@ Depends on: task 1.
 
 ### 3. Import from מיון ראשוני
 
-The list shows ייבוא מאקסל. Submitting shows the Hebrew summary. Conflicts are listed as waiting, with their diff, and cannot be applied yet. New package and pallet types are named and cannot be filled in yet.
+Done. The list shows ייבוא מאקסל. Submitting shows the Hebrew summary. Conflicts are listed as waiting, with their diff, and cannot be applied yet. New package and pallet types are named and cannot be filled in yet.
 
 Files: `features/pallet-sets/pallet-set-list.tsx`, a small client file input, a Server Action, `next.config.ts`.
 

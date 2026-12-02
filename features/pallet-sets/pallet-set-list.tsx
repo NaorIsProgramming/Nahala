@@ -14,6 +14,7 @@ import {
 } from "@/lib/services/pallet-sets";
 
 import { primaryButtonClassName, secondaryButtonClassName } from "./classes";
+import { ImportPalletSetsForm } from "./import-form";
 import { FormError } from "./form-error";
 import {
   palletSetListPath,
@@ -78,20 +79,19 @@ export async function PalletSetListPage({
     <main className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-1 flex-col gap-4 overflow-hidden px-4 pb-4">
       <div className="flex max-h-[40%] min-h-0 shrink-0 flex-col gap-4 overflow-y-auto">
       <BackLink href={voided ? "/app/pallet-sets" : "/app"} label={voided ? "מיון ראשוני" : "נחלה"} />
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-        <div className="flex flex-wrap gap-3">
-          {!voided && canWriteAnySet(actor) ? (
-            <Link href="/app/pallet-sets/new" className={primaryButtonClassName}>
-              סט חדש
-            </Link>
-          ) : null}
-          {voided ? null : (
-            <Link href="/app/pallet-sets/voided" className={secondaryButtonClassName}>
-              מבוטלים
-            </Link>
-          )}
-        </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="me-auto text-3xl font-semibold tracking-tight">{title}</h1>
+        {!voided && canWriteAnySet(actor) ? (
+          <Link href="/app/pallet-sets/new" className={primaryButtonClassName}>
+            סט חדש
+          </Link>
+        ) : null}
+        {!voided && canWriteAnySet(actor) ? <ImportPalletSetsForm /> : null}
+        {voided ? null : (
+          <Link href="/app/pallet-sets/voided" className={secondaryButtonClassName}>
+            מבוטלים
+          </Link>
+        )}
       </div>
       <SetFilters
         base={base}
@@ -110,6 +110,9 @@ export async function PalletSetListPage({
         </p>
       ) : null}
       </div>
+      {!voided && canWriteAnySet(actor) ? (
+        <div id="pallet-set-import-result" className="max-h-[40%] shrink-0 space-y-3 overflow-y-auto empty:hidden" />
+      ) : null}
       <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="min-h-0 flex-1 basis-0 overflow-y-auto">
       {parsed.ok && listed?.ok && sets.length > 0 ? (

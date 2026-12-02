@@ -1,6 +1,6 @@
 # 16 — Import from מיון ראשוני
 
-Status: not started. Excel-import task 3. Depends on 15. Do not start 17.
+Status: done. Excel-import task 3. Depends on 15. Do not start 17.
 
 ## Goal
 

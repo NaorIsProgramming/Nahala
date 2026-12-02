@@ -36,6 +36,12 @@ const securityHeaders: { key: string; value: string }[] = [
 
 const nextConfig: NextConfig = {
   agentRules: false,
+  // The import form posts up to 8 MB. This cap applies to every Server Action.
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "8mb",
+    },
+  },
   turbopack: {
     rules: {
       "*.css": {

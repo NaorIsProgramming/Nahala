@@ -1,6 +1,6 @@
 # 15 — Save new sets and classify the rest
 
-Status: not started. Excel-import task 2. Depends on 14. Do not start 16.
+Status: done. Excel-import task 2. Depends on 14. Do not start 16.
 
 ## Goal
 
