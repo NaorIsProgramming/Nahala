@@ -36,7 +36,9 @@ The sorting application will replace the Excel export you use for Agroline. It w
 
 ## 7. Users and assigning grants
 
-Not in pallet intake. Later, a screen creates users and writes `access_grants`, then the security checklist in the pallet-intake plan is repeated while signed in as a limited user. Reports, exports, and the API must call the same scope function. They must not grow a second check.
+On 2026-12-02 the public sign-up screen was removed. The first screen is sign-in. Creating a user belongs in an admin control panel, together with assigning grants. Do not add a public sign-up screen. Do not build the panel until asked.
+
+Later, that panel creates users and writes `access_grants`, then the security checklist in the pallet-intake plan is repeated while signed in as a limited user. Reports, exports, and the API must call the same scope function. They must not grow a second check.
 
 Admin, when that feature adds Better Auth's admin plugin, is the `admin` role on the user. The client cannot set that field. The plugin also adds ban and impersonation columns, which is why it stays out of pallet intake. This feature does not read the role. A global write grant is what sees everything.
 
@@ -46,9 +48,11 @@ Reference numbers and pallet numbers are positive integers for now. `"01"` is no
 
 ## 9. Machine user for the sorting application
 
+On 2026-12-01 you chose to keep building screens and leave the API-key decision for later. The pallet-intake plan still recommends Better Auth's API-key plugin, and that recommendation is not approved. Do not install the plugin, and do not add `/api/v1`, until you ask.
+
 An API key belongs to a user. The request then loads that user's grants, and the audit trail names that user. The sorting application should not use a person's login.
 
-You want that owner to have no email, no password, and no way to open the screens. It only owns a key and holds grants. Better Auth's current user row requires an email, so this does not fit the account model as it stands. Decide the representation when API keys are approved: a non-login email, or a principal that is not a password user. Do not build it in pallet intake. Until it exists, the only user who could own a key is the local bootstrap user. Approving the pallet-intake plan does not approve API keys.
+You want that owner to have no email, no password, and no way to open the screens. It only owns a key and holds grants. Better Auth's current user row requires an email, so this does not fit the account model as it stands. Decide the representation when API keys are approved: a non-login email, or a principal that is not a password user. Until it exists, the only user who could own a key is the local bootstrap user. Approving the pallet-intake plan does not approve API keys. The services already take an actor, so later routes can call them without redoing the screens.
 
 ## 10. Access limited to specific packages
 

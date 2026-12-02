@@ -26,10 +26,28 @@ function isSignUpDisabled(): boolean {
   return process.env.BOOTSTRAP_SIGN_UP !== "1";
 }
 
+/**
+ * Dev binds to 127.0.0.1 while BETTER_AUTH_URL uses localhost. Both names are
+ * this machine. Production trusts only the configured origin.
+ */
+function trustedAuthOrigins(origin: string): string[] {
+  const origins = [origin];
+  if (process.env.NODE_ENV === "production") {
+    return origins;
+  }
+  const url = new URL(origin);
+  const alias = url.hostname === "localhost" ? "127.0.0.1" : url.hostname === "127.0.0.1" ? "localhost" : null;
+  if (alias === null) {
+    return origins;
+  }
+  origins.push(`${url.protocol}//${alias}${url.port.length > 0 ? `:${url.port}` : ""}`);
+  return origins;
+}
+
 export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BETTER_AUTH_URL,
-  trustedOrigins: [authOrigin],
+  trustedOrigins: trustedAuthOrigins(authOrigin),
   database: drizzleAdapter(db, {
     provider: "pg",
     schema: authSchema,
@@ -37,6 +55,11 @@ export const auth = betterAuth({
   advanced: {
     database: {
       joins: true,
+    },
+    // Ignore client-supplied IP headers until a reverse proxy is configured.
+    // Otherwise each forged X-Forwarded-For value gets its own rate-limit bucket.
+    ipAddress: {
+      ipAddressHeaders: [],
     },
   },
   emailAndPassword: {

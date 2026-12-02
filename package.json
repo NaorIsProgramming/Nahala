@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "next dev -H 127.0.0.1",
+    "dev:up": "bash scripts/dev.sh",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

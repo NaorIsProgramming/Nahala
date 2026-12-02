@@ -8,9 +8,9 @@ Short list for agents. The owner's longer notes are in `docs/project/architect-t
 4. A future certificate will hand empty packages to growers (`out`). Do not build it. Leave `PACKAGE_FLOW` open.
 5. New features add their own grant filters. Grower, kind, global, and the four reference-table grants already exist in the pallet-intake plan.
 6. Replace the Agroline Excel export by the sorting application calling the Nahala API.
-7. Users screen and assigning grants are not in pallet intake. Later screens must call `scopeForSets`.
+7. User creation belongs in an admin control panel, together with assigning grants. Do not add a public sign-up screen. Later screens must call `scopeForSets`.
 8. Pallet numbers are positive integers for now. A richer scheme is undecided. Reference numbers stay integers.
-9. The sorting application needs a user with no email and no password to own an API key. Not in pallet intake. Decide when API keys are approved.
+9. API keys and `/api/v1` stay deferred while screens continue. Do not install the API-key plugin or add routes until asked. The sorting application still needs a user with no email and no password to own a key; decide that shape with the approval.
 10. Decide later whether grants can limit package types, possibly via groups. Do not filter by package, and do not add groups.
 11. Package net weight is stored and shown on the package type. Do not use it in pallet net weight, reports, or balances until that feature is specified.
 12. A package-tare change may later offer a date from which pallet net weight is recalculated. Do not add that date option. Pallet intake still updates voided pallets immediately and leaves active pallets until the next save.
