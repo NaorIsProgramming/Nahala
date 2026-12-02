@@ -1,12 +1,12 @@
 # Pallet set Excel import
 
-Status: waiting for approval. Do not build until this plan is approved.
+Status: approved. Task 1 is done (`docs/project/tasks/14-excel-import-parse.md`). Next is task 2 (`docs/project/tasks/15-excel-import-save.md`).
 
 ## Goal
 
-On מיון ראשוני, a signed-in user who can write sets can choose many Agroline `.xlsx` files and import them as pallet sets. One file is one set. When several files share a reference number, only the file with the highest generate number is imported. The others are ignored.
+On מיון ראשוני, a signed-in user who can write sets can choose many Agroline `.xlsx` files and import them as pallet sets. One file is one set. When several files share a reference number, only the file with the highest generate number is imported. Every file that is skipped appears in the result by its file name and the reason.
 
-A reference Nahala does not have yet is saved immediately. A file that matches the active set is skipped. A file that differs from the active set is not saved until the user confirms that one set.
+A reference Nahala does not have yet is saved immediately. A file that matches the active set is skipped. A file that differs from the active set is not saved until the user confirms that one set. A file that needs a new package type or pallet type is not saved until the user enters that type’s טרה and its other details.
 
 ## Non-goals
 
@@ -19,7 +19,7 @@ A reference Nahala does not have yet is saved immediately. A file that matches t
 
 ## Decisions already made
 
-- Group the batch by the reference number in the file name. Import the highest generate number. List the lower numbers as ignored, not as errors. If two files tie on the same reference and the same number, skip that reference and say it is ambiguous. Do not fall back to an older file when the newest one is invalid.
+- Group the batch by the reference number in the file name. Import the highest generate number. If two files tie on the same reference and the same number, skip that reference. Do not fall back to an older file when the newest one is invalid. Every skipped file is its own row: the file name the browser sent, and one Hebrew reason. A skipped file is not reported as an error.
 - Match farmer, yield, package, and pallet type by the Hebrew name from the lookup tables in the Excel note. A missing grower or yield type is created when this user may write that table. A missing package type or pallet type is not created until this user fills its טרה and the other details that type’s screen already edits. If they may not write that table, the file fails.
 - A blank weight or a blank package count fails that file. Name the row and the field. A blank weight is not zero. Continue with the other references.
 - One bad file does not stop the batch.
@@ -59,6 +59,20 @@ An inactive row with that name is not a match and is not reactivated. Fail that 
 
 Growers and yield types are created through `createReference` only when the set is actually saved. A skipped identical file, a dismissed conflict, and an abandoned type prompt create nothing. A set that fails after the name was created can leave that name in place. It is an ordinary active row and can be deactivated from the table screen.
 
+### Skipped files
+
+The result has a list titled קבצים שדולגו. One row per skipped file. The name is shown in `<bdi dir="ltr">`. The reason is Hebrew. One file has one reason. The row does not collapse several files into their reference number. Two selected files can share a name, and then the list has two rows.
+
+| Reason | When |
+| --- | --- |
+| נבחר קובץ חדש יותר, and that file’s name | This file’s generate number is lower, and the highest file was accepted for classification. |
+| אותו מספר תעודה ואותו מספר העתק כמו קובץ אחר, and the other names | This file ties the highest generate number. Every file in the tie is listed. |
+| מספר ההעתק הגבוה ביותר כפול, ולכן עותק זה לא נבחר | This file is older, and the highest number is a tie. |
+| הקובץ החדש יותר לא יובא, ולכן עותק זה לא נבחר, and the newer file’s name | This file is older, and the newest file failed. The newer file is on the failure list with its own reason. It is not replaced by this copy. |
+| הסט כבר קיים באותו תוכן | This is the chosen file, and the active set already matches it. |
+
+A file that is waiting for a type prompt, waiting for conflict confirmation, or rejected for a broken sheet is not on this list. A rejection is one row on the failure list, with the file name and the reason, including the row and the field when a weight or a package count is blank.
+
 ### What happens to each chosen file
 
 Load the active set with that reference number. A voided set does not count. A set this user cannot see is not opened and is not diffed. If the insert then hits the unique reference, the file fails with the existing “reference taken” result.
@@ -76,7 +90,7 @@ A pallet number that belongs to a different active set of that grower fails that
 
 ### Confirming a conflict
 
-The result lists created sets (with a link), identical skips, ignored older files, failures, conflicts, and one form for the new package and pallet types. Each conflict shows the reference and the header and pallet differences. The actions are להשאיר את הקיים and לעדכן לפי הקובץ. There is no “update all”.
+The result lists created sets (with a link), the skipped-file list, failures, conflicts, and one form for the new package and pallet types. Each conflict shows the reference and the header and pallet differences. The actions are להשאיר את הקיים and לעדכן לפי הקובץ. There is no “update all”.
 
 The type form is one section per new name, with the Hebrew name filled in and not editable. Submitting it posts the held sets’ Hebrew names and numbers together with the type fields. The server checks the session and the reference write grant, validates the fields, creates the types, and only then classifies the held sets. An invalid tare writes nothing. A user who cannot write that table never sees a prompt for it. The file is listed as failed.
 
@@ -106,21 +120,21 @@ This adds the `exceljs` dependency (MIT, server-only import). SheetJS is not use
 
 ### 1. Parse a batch and keep the newest file
 
-Pure module, no database. Read one workbook into a typed set, reject a file that breaks the format, group by reference, and keep the highest generate number.
+Done. Pure module, no database. Read one workbook into a typed set, reject a file that breaks the format, group by reference, and keep the highest generate number.
 
 Files: `lib/pallet-sets/agroline-lookups.ts`, `lib/pallet-sets/excel-import.ts`, `lib/pallet-sets/excel-import.test.ts`, `package.json`, `package-lock.json`.
 
-Acceptance: `npm test` covers a valid `A` file, a `B`/`C` transit code, the highest of two revisions, a tied revision, a blank weight, a bad header, an unknown id, and a row past 500. `npm run typecheck` passes.
+Acceptance: `npm test` covers a valid `A` file, a `B`/`C` transit code, a blank weight, a bad header, an unknown id, and a row past 500. A lower generate number is returned as skipped with the kept file’s name. Both files in a tie are skipped, and an older file beside that tie is skipped with the tie reason. When the newest file is invalid, it is a failure and each older file is skipped with the newer file’s name. `npm run typecheck` passes.
 
 Depends on: none.
 
 ### 2. Save new sets and classify the rest
 
-Service `importPalletSets(actor, files)` in `lib/services/pallet-sets.ts` (or `lib/services/pallet-set-import.ts` if that file would pass ~250 lines). It uses the parser, `createReference`, and `createPalletSet`. It returns created, skipped-identical, ignored-older, failed, and conflicts. It does not apply a conflict.
+Service `importPalletSets(actor, files)` in `lib/services/pallet-sets.ts` (or `lib/services/pallet-set-import.ts` if that file would pass ~250 lines). It uses the parser, `createReference`, and `createPalletSet`. It returns created, skipped files with reasons, failed files with reasons, and conflicts. It does not apply a conflict.
 
 Files: the service, `lib/services/pallet-set-import.test.ts`, and the parser module if a type needs exporting.
 
-Acceptance: tests on local Postgres. A new file creates the set and a missing grower when the actor may write growers. The same file again is skipped and does not add a second set. A changed weight is returned as a conflict and the stored set is unchanged. A missing package type or pallet type returns the set as waiting and creates no type. An actor without reference write does not gain a grower or a type. A second, older revision is ignored. `npm test` and `npm run typecheck` pass.
+Acceptance: tests on local Postgres. A new file creates the set and a missing grower when the actor may write growers. The same file again is skipped and does not add a second set. A changed weight is returned as a conflict and the stored set is unchanged. A missing package type or pallet type returns the set as waiting and creates no type. An actor without reference write does not gain a grower or a type. A second, older revision is one skipped row naming the file that was kept. An identical chosen file is one skipped row whose reason is that the set is already there. `npm test` and `npm run typecheck` pass.
 
 Depends on: task 1.
 
@@ -130,7 +144,7 @@ The list shows ייבוא מאקסל. Submitting shows the Hebrew summary. Confl
 
 Files: `features/pallet-sets/pallet-set-list.tsx`, a small client file input, a Server Action, `next.config.ts`.
 
-Acceptance: a user who cannot write sets does not see the control. A batch with one new file and one bad file creates the good set and shows the bad row in Hebrew. Body limit in config is `8mb`. `npm run typecheck` and `npm run lint` pass.
+Acceptance: a user who cannot write sets does not see the control. A batch with one new file and one bad file creates the good set and shows the bad file’s name and reason in Hebrew. A batch with an older copy shows that file under קבצים שדולגו with the reason. Body limit in config is `8mb`. `npm run typecheck` and `npm run lint` pass.
 
 Depends on: task 2.
 
@@ -150,6 +164,6 @@ Depends on: task 3.
 
 Files: the import service, the result UI, a service test for the apply.
 
-Acceptance: applying a weight change updates that pallet and keeps its id. Dismissing leaves the set unchanged. A set saved by someone else between the summary and the confirm is rejected. A user who can read the set and cannot write it sees the diff and no update button. `npm test`, `npm run typecheck`, and `npm run lint` pass.
+Acceptance: applying a weight change updates that pallet and keeps its id. Dismissing leaves the set unchanged. A set saved by someone else between the summary and the confirm is rejected. A user who can read the set and cannot write it sees the diff and no update button. A held set that differs from the active set after its types are created is confirmed here, not saved by the type form. `npm test`, `npm run typecheck`, and `npm run lint` pass.
 
-Depends on: task 3.
+Depends on: task 4.

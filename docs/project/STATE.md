@@ -35,6 +35,7 @@ Users and roles: pallet intake uses `access_grants` (global read or write, growe
 - Pallet intake task 4 is built: מיון ראשוני list with a bottom pallet glimpse, detail, one-pallet add and remove, void, the voided list, a header-only new set, and a kind change. Name fields are a five-result search. The app header has home and the screens the user can open. `/api/v1` still waits on an API-key decision.
 - Pallet intake task 5 is built: `/app/pallet-sets/new` and `/app/pallet-sets/[id]/edit` share a keyboard grid. One submit creates the set with its rows, or updates the header when it changed and sends one add/update/remove call for the rows that changed. The live preview uses the tares loaded with the form and does not clamp. A set the user can edit opens on `/edit`. There is no home tile for edit.
 - Pallet intake task 6 is built: היסטוריה on a set opens in a popup from the edit screen. Pallet history is a popup for the selected rows only, split by pallet number. Reference rows keep an inline panel. Nothing reads the audit tables until that popup or panel is opened. The read-only and voided set view stays on `/app/pallet-sets/[id]`.
+- Excel import task 1 is built: `readExcelImportBatch` reads Agroline `.xlsx` bytes, keeps the highest generate number for each reference, and writes nothing. Briefs 14–18 are in `docs/project/tasks/`. Next is brief 15.
 
 ## Architecture map
 
@@ -59,6 +60,7 @@ What exists now:
 - `lib/services/reference-data.ts` : the only writer for the four reference tables. A tare change updates voided pallets in the same transaction and writes one `tare_changed` audit event.
 - `lib/services/pallet-sets.ts` : list, detail, reference lookup, create, header update, pallet changes, void, and the set-form grower list. `lib/services/audit.ts` reads one subject’s history after the visibility check. `lib/pallet-sets/kinds.ts` and `lib/pallet-sets/net-weight.ts` have no database import.
 - `lib/kilograms.ts` : kilogram text to integer grams, no `server-only` import
+- `lib/pallet-sets/excel-import.ts` : Agroline batch parser. `agroline-lookups.ts` is the Hebrew id table. ExcelJS is imported only from the server parser. The zip is capped before ExcelJS reads it.
 - `components/ui/launcher-tile.tsx` : the shared launcher tile
 - `app/app/page.tsx` : launcher. Tiles are טבלאות and, when the actor can read sets, מיון ראשוני.
 - `app/app/pallet-sets/` : active list with `selected` glimpse, voided list, new set with the grid, and `[id]/edit` as the screen for a set the user can change. `[id]` remains the read-only and voided view. Feature UI is in `features/pallet-sets/`. History for an editable set is a popup. The read-only view and reference rows still use `features/audit/history-panel.tsx`. Actions call the pallet-set services. `components/app-nav.tsx` is the header menu.
@@ -109,6 +111,7 @@ What exists now:
 - 2026-11-03 The entry grid previews with the tares loaded on the form and saves through `createPalletSet` or one `changePallets` call. The client does not send net weight or tare. A header change and a pallet change are two service calls; the header runs first, and a failed pallet save returns the new revision.
 - 2026-11-07 History is a separate limited read. A removed pallet stays on the set history. Opening that pallet id after the live row is gone returns `NOT_FOUND`, the same as a hidden set.
 - 2026-12-01 API keys and `/api/v1` stay deferred while screen work continues. The services already take an actor, so later routes can call them. The machine user that would own a key is still undecided (`docs/project/todo.md` item 9).
+- 2026-12-02 Agroline import matches the bundled Hebrew names. The generate number only picks the newest file. `exceljs` is pinned at 4.4.0. A workbook that inflates past 8 MB is rejected before ExcelJS reads it.
 
 ## Conventions not obvious from the code
 
@@ -140,7 +143,7 @@ From the 2026-10-28 foundation audit. Not changed by the fixes applied that day:
 
 ## Next up
 
-1. More packing-house screens. API keys and `/api/v1` stay in `docs/project/todo.md` item 9 until asked.
+1. Excel import brief 15: save new sets and classify conflicts. API keys stay in `docs/project/todo.md` item 9.
 2. Deployment plan for the deferred items above.
 
 ## Commands
