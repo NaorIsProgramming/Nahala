@@ -23,6 +23,7 @@ const {
   yieldTypes,
 } = await import("@/db/schema");
 const { importPalletSets } = await import("@/lib/services/pallet-set-import");
+const { completeImportedTypes } = await import("@/lib/services/pallet-set-import-types");
 const { createPalletSet, voidPalletSet } = await import("@/lib/services/pallet-sets");
 
 const GROWER = "אסף בוגר";
@@ -838,6 +839,223 @@ describe("importPalletSets", () => {
     });
   });
 });
+
+describe("completeImportedTypes", () => {
+  it("writes nothing when the held date is not a real day", async () => {
+    await withOwner(async (owner) => {
+      const completed = await completeImportedTypes(owner, {
+        sets: [
+          {
+            fileName: "1_1_201_A.xlsx",
+            referenceNumber: 1,
+            revision: 1,
+            growerName: GROWER,
+            kind: "A",
+            receivedOn: "2026-02-31",
+            pallets: [
+              {
+                palletNumber: 1,
+                yieldName: YIELD,
+                packageTypeName: "אין אריזה כזאת",
+                palletTypeName: "אין משטח כזה",
+                packageAmount: 1,
+                grossWeightGrams: 1000,
+              },
+            ],
+          },
+        ],
+        packageTypes: [emptyPackage("אין אריזה כזאת")],
+        palletTypes: [{ name: "אין משטח כזה", tareKilograms: "15" }],
+      });
+      expect(completed.ok).toBe(false);
+      expect(await activeCount(packageTypes, "אין אריזה כזאת")).toBe(0);
+      expect(await activeCount(palletTypes, "אין משטח כזה")).toBe(0);
+    });
+  });
+
+  it("creates the pallet type with the entered tare and then the set", async () => {
+    await withOwner(async (owner, owned) => {
+      await ensureActive(growers, GROWER, owned.growerIds);
+      await ensureActive(yieldTypes, YIELD, owned.yieldIds);
+      await ensurePackage(PACKAGE, owned.packageIds);
+      const restore = await holdName(palletTypes, OTHER_PALLET_TYPE);
+      try {
+        const file = await buildFile({
+          reference: nextNumber(),
+          rows: [{ packageId: 1, palletTypeId: 2, weight: 20_000 }],
+        });
+        const waiting = await importPalletSets(owner, [file]);
+        expect(waiting.ok && waiting.created).toEqual([]);
+        expect(await setCountFor(owner.userId)).toBe(0);
+
+        const completed = await completeImportedTypes(owner, {
+          sets: heldSets(waiting),
+          packageTypes: [],
+          palletTypes: [{ name: OTHER_PALLET_TYPE, tareKilograms: "15" }],
+        });
+        expect(completed.ok).toBe(true);
+        if (!completed.ok) {
+          return;
+        }
+        expect(completed.created).toHaveLength(1);
+        const setId = completed.created[0]?.id;
+        const stored = await db
+          .select({ palletTareGrams: pallets.palletTareGrams })
+          .from(pallets)
+          .where(eq(pallets.setId, setId ?? ""));
+        expect(stored).toEqual([{ palletTareGrams: 15_000 }]);
+      } finally {
+        await releaseHeld(owner.userId, [{ table: palletTypes, name: OTHER_PALLET_TYPE, restore }]);
+      }
+    });
+  });
+
+  it("creates a package type with empty measurements and a checked inventory flag", async () => {
+    await withOwner(async (owner, owned) => {
+      await ensureActive(growers, GROWER, owned.growerIds);
+      await ensureActive(yieldTypes, YIELD, owned.yieldIds);
+      await ensurePalletType(PALLET_TYPE, owned.palletTypeIds);
+      const restore = await holdName(packageTypes, OTHER_PACKAGE);
+      try {
+        const first = await buildFile({
+          reference: nextNumber(),
+          rows: [{ packageId: 2, palletTypeId: 1 }],
+        });
+        const second = await buildFile({
+          reference: nextNumber(),
+          rows: [{ packageId: 2, palletTypeId: 1 }],
+        });
+        const waiting = await importPalletSets(owner, [first, second]);
+        const completed = await completeImportedTypes(owner, {
+          sets: heldSets(waiting),
+          packageTypes: [emptyPackage(OTHER_PACKAGE)],
+          palletTypes: [],
+        });
+        expect(completed.ok).toBe(true);
+        if (!completed.ok) {
+          return;
+        }
+        expect(completed.created).toHaveLength(2);
+        const rows = await db
+          .select({
+            tareGrams: packageTypes.tareGrams,
+            netWeightGrams: packageTypes.netWeightGrams,
+            recommendedPackageAmount: packageTypes.recommendedPackageAmount,
+            countsInGrowerInventory: packageTypes.countsInGrowerInventory,
+          })
+          .from(packageTypes)
+          .where(and(eq(packageTypes.name, OTHER_PACKAGE), eq(packageTypes.isActive, true)));
+        expect(rows).toEqual([
+          {
+            tareGrams: null,
+            netWeightGrams: null,
+            recommendedPackageAmount: null,
+            countsInGrowerInventory: true,
+          },
+        ]);
+      } finally {
+        await releaseHeld(owner.userId, [{ table: packageTypes, name: OTHER_PACKAGE, restore }]);
+      }
+    });
+  });
+
+  it("writes nothing when one tare is invalid", async () => {
+    await withOwner(async (owner, owned) => {
+      await ensureActive(growers, GROWER, owned.growerIds);
+      await ensureActive(yieldTypes, YIELD, owned.yieldIds);
+      const restorePackage = await holdName(packageTypes, OTHER_PACKAGE);
+      const restorePallet = await holdName(palletTypes, OTHER_PALLET_TYPE);
+      try {
+        const file = await buildFile({
+          reference: nextNumber(),
+          rows: [{ packageId: 2, palletTypeId: 2 }],
+        });
+        const waiting = await importPalletSets(owner, [file]);
+        const completed = await completeImportedTypes(owner, {
+          sets: heldSets(waiting),
+          packageTypes: [{ ...emptyPackage(OTHER_PACKAGE), tareKilograms: "לא" }],
+          palletTypes: [{ name: OTHER_PALLET_TYPE, tareKilograms: "15" }],
+        });
+        expect(completed.ok).toBe(false);
+        expect(await activeCount(packageTypes, OTHER_PACKAGE)).toBe(0);
+        expect(await activeCount(palletTypes, OTHER_PALLET_TYPE)).toBe(0);
+        expect(await setCountFor(owner.userId)).toBe(0);
+      } finally {
+        await releaseHeld(owner.userId, [
+          { table: packageTypes, name: OTHER_PACKAGE, restore: restorePackage },
+          { table: palletTypes, name: OTHER_PALLET_TYPE, restore: restorePallet },
+        ]);
+      }
+    });
+  });
+
+  it("returns a conflict instead of saving a held set that differs", async () => {
+    await withOwner(async (owner, owned) => {
+      await ensureActive(growers, GROWER, owned.growerIds);
+      await ensureActive(yieldTypes, YIELD, owned.yieldIds);
+      await ensurePackage(PACKAGE, owned.packageIds);
+      await ensurePalletType(PALLET_TYPE, owned.palletTypeIds);
+      const restore = await holdName(packageTypes, OTHER_PACKAGE);
+      try {
+        const reference = nextNumber();
+        const palletNumber = nextNumber();
+        const original = await buildFile({
+          reference,
+          rows: [{ palletNumber, packageId: 1, palletTypeId: 1, weight: 20_000 }],
+        });
+        const created = await importPalletSets(owner, [original]);
+        expect(created.ok && created.created).toHaveLength(1);
+        const changed = await buildFile({
+          reference,
+          revision: 2,
+          rows: [{ palletNumber, packageId: 2, palletTypeId: 1, weight: 19_000 }],
+        });
+        const waiting = await importPalletSets(owner, [changed]);
+        const completed = await completeImportedTypes(owner, {
+          sets: heldSets(waiting),
+          packageTypes: [emptyPackage(OTHER_PACKAGE)],
+          palletTypes: [],
+        });
+        expect(completed.ok).toBe(true);
+        if (!completed.ok || !created.ok) {
+          return;
+        }
+        expect(completed.created).toEqual([]);
+        expect(completed.conflicts).toHaveLength(1);
+        const stored = await db
+          .select({ grossWeightGrams: pallets.grossWeightGrams })
+          .from(pallets)
+          .where(eq(pallets.setId, created.created[0]?.id ?? ""));
+        expect(stored).toEqual([{ grossWeightGrams: 20_000_000 }]);
+      } finally {
+        await releaseHeld(owner.userId, [{ table: packageTypes, name: OTHER_PACKAGE, restore }]);
+      }
+    });
+  });
+});
+
+function heldSets(result: Awaited<ReturnType<typeof importPalletSets>>): unknown[] {
+  if (!result.ok) {
+    return [];
+  }
+  return result.waiting.map((file) => file.parsed);
+}
+
+function emptyPackage(name: string): {
+  name: string;
+  tareKilograms: string;
+  netWeightKilograms: string;
+  recommendedPackageAmount: string;
+  countsInGrowerInventory: boolean;
+} {
+  return {
+    name,
+    tareKilograms: "",
+    netWeightKilograms: "",
+    recommendedPackageAmount: "",
+    countsInGrowerInventory: true,
+  };
+}
 
 async function releaseHeld(
   userId: string,

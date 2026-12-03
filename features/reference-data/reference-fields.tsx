@@ -38,6 +38,8 @@ export function ReferenceFields({
   defaultInventory,
   clearOnSuccess,
   disabled,
+  nameScope = "",
+  nameReadOnly = false,
 }: {
   idPrefix: string;
   state: ReferenceActionState;
@@ -52,6 +54,8 @@ export function ReferenceFields({
   defaultInventory?: boolean | null;
   clearOnSuccess: boolean;
   disabled: boolean;
+  nameScope?: string;
+  nameReadOnly?: boolean;
 }): ReactNode {
   const errorId = `${idPrefix}-error`;
   const hasError = state.status === "error";
@@ -83,7 +87,7 @@ export function ReferenceFields({
         </label>
         <input
           id={`${idPrefix}-name`}
-          name="name"
+          name={`${nameScope}name`}
           required
           maxLength={REFERENCE_NAME_MAX_LENGTH}
           autoComplete="off"
@@ -91,6 +95,7 @@ export function ReferenceFields({
           onChange={(event) => {
             setValues((current) => ({ ...current, name: event.target.value }));
           }}
+          readOnly={nameReadOnly}
           disabled={disabled}
           aria-invalid={nameInvalid}
           aria-describedby={nameInvalid ? describedBy : undefined}
@@ -104,7 +109,7 @@ export function ReferenceFields({
           </label>
           <input
             id={`${idPrefix}-tare`}
-            name="tareKilograms"
+            name={`${nameScope}tareKilograms`}
             required={tareRequired}
             inputMode="decimal"
             autoComplete="off"
@@ -134,7 +139,7 @@ export function ReferenceFields({
             </label>
             <input
               id={`${idPrefix}-net`}
-              name="netWeightKilograms"
+              name={`${nameScope}netWeightKilograms`}
               inputMode="decimal"
               autoComplete="off"
               dir="ltr"
@@ -160,7 +165,7 @@ export function ReferenceFields({
             </label>
             <input
               id={`${idPrefix}-recommended`}
-              name="recommendedPackageAmount"
+              name={`${nameScope}recommendedPackageAmount`}
               inputMode="numeric"
               autoComplete="off"
               dir="ltr"
@@ -183,7 +188,7 @@ export function ReferenceFields({
         <label className="flex min-h-11 items-center gap-3 text-base text-foreground">
           <input
             type="checkbox"
-            name="countsInGrowerInventory"
+            name={`${nameScope}countsInGrowerInventory`}
             value="true"
             checked={shown.countsInGrowerInventory}
             onChange={(event) => {

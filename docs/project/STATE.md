@@ -31,7 +31,7 @@ Users and roles: pallet intake uses `access_grants` (global read or write, growe
 - Pallet intake task 4 is built: מיון ראשוני list with a bottom pallet glimpse, detail, one-pallet add and remove, void, the voided list, a header-only new set, and a kind change. Name fields are a five-result search. The app header has home and the screens the user can open. `/api/v1` still waits on an API-key decision.
 - Pallet intake task 5 is built: `/app/pallet-sets/new` and `/app/pallet-sets/[id]/edit` share a keyboard grid. One submit creates the set with its rows, or updates the header when it changed and sends one add/update/remove call for the rows that changed. The live preview uses the tares loaded with the form and does not clamp. A set the user can edit opens on `/edit`. There is no home tile for edit.
 - Pallet intake task 6 is built: היסטוריה on a set opens in a popup from the edit screen. Pallet history is a popup for the selected rows only, split by pallet number. Reference rows keep an inline panel. Nothing reads the audit tables until that popup or panel is opened. The read-only and voided set view stays on `/app/pallet-sets/[id]`.
-- Excel import tasks 1–3 are built. מיון ראשוני opens ייבוא מאקסל in a window for a user who can write a set. The summary lists created sets, קבצים שדולגו, failures, conflicts, and new type names. Conflicts and new types cannot be completed yet. Next is brief 17.
+- Excel import tasks 1–4 are built. The import window asks once per new package or pallet type. Submitting creates those types, then saves a new held set, skips an identical one, and leaves a different set as a conflict. Next is brief 18.
 
 ## Architecture map
 
@@ -141,7 +141,7 @@ From the 2026-10-28 foundation audit. Not changed by the fixes applied that day:
 
 ## Next up
 
-1. Excel import brief 17: the tare form for new package and pallet types. API keys stay in `docs/project/todo.md` item 9.
+1. Excel import brief 18: confirm one conflicting set. API keys stay in `docs/project/todo.md` item 9.
 2. Deployment plan for the deferred items above.
 
 ## Commands

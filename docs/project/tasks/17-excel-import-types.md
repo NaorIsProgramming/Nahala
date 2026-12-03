@@ -1,6 +1,6 @@
 # 17 — Ask for the new type’s tare
 
-Status: not started. Excel-import task 4. Depends on 16. Do not start 18.
+Status: done. Excel-import task 4. Depends on 16. Do not start 18.
 
 ## Goal
 

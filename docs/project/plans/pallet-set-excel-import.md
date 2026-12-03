@@ -1,6 +1,6 @@
 # Pallet set Excel import
 
-Status: approved. Tasks 1–3 are done (`docs/project/tasks/14-excel-import-parse.md`, `docs/project/tasks/15-excel-import-save.md`, `docs/project/tasks/16-excel-import-screen.md`). Next is task 4 (`docs/project/tasks/17-excel-import-types.md`).
+Status: approved. Tasks 1–4 are done. Next is task 5 (`docs/project/tasks/18-excel-import-conflict.md`).
 
 ## Goal
 
@@ -152,7 +152,7 @@ Depends on: task 2.
 
 ### 4. Ask for the new type’s tare and details
 
-One form on the import result, one section per new package type or pallet type. Submitting creates those types through `createReference`, then classifies and saves the held sets. Pallet tare is required. Package tare, package net weight, and the recommended count may be empty. The inventory checkbox starts checked.
+Done. One form on the import result, one section per new package type or pallet type. Submitting creates those types through `createReference`, then classifies and saves the held sets. Pallet tare is required. Package tare, package net weight, and the recommended count may be empty. The inventory checkbox starts checked.
 
 Files: the import service, the result UI, `features/reference-data/reference-fields.tsx` only if a field can be reused without pulling the table screen into this form.
 

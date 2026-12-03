@@ -5,14 +5,18 @@ import { revalidatePath } from "next/cache";
 import { getActor } from "@/lib/access";
 import { getSession } from "@/lib/session";
 import { importPalletSets, type ImportPalletSetsResult } from "@/lib/services/pallet-set-import";
+import { completeImportedTypes } from "@/lib/services/pallet-set-import-types";
 import type { ImportPalletChange } from "@/lib/services/pallet-set-import-diff";
 
 import { readImportForm } from "./import-files";
+import { readImportTypesForm } from "./import-type-fields";
 import type {
   ImportActionState,
   ImportDoneView,
   ImportNoticeView,
   ImportPalletChangeView,
+  ImportTypesActionState,
+  ImportTypesField,
 } from "./import-state";
 import { canWriteAnySet } from "./visibility";
 
@@ -60,6 +64,49 @@ export async function importPalletSetsAction(
   return { status: "done", result: toDoneView(imported) };
 }
 
+export async function completeImportTypesAction(
+  _previous: ImportTypesActionState,
+  formData: FormData,
+): Promise<ImportTypesActionState> {
+  const session = await getSession();
+  if (!session) {
+    return { status: "error", message: SIGN_IN_MESSAGE };
+  }
+
+  const actor = await getActor();
+  if (!actor || !canWriteAnySet(actor)) {
+    return { status: "error", message: NO_WRITE_MESSAGE };
+  }
+
+  const read = readImportTypesForm(formData);
+  if (!read.ok) {
+    return { status: "error", message: read.message };
+  }
+
+  try {
+    const completed = await completeImportedTypes(actor, read);
+    if (!completed.ok) {
+      return {
+        status: "error",
+        message: completed.reason,
+        ...(completed.field === undefined ? {} : { field: completed.field satisfies ImportTypesField }),
+        ...(completed.section === undefined ? {} : { section: completed.section }),
+      };
+    }
+    if (completed.created.length > 0) {
+      revalidatePath("/app/pallet-sets");
+      revalidatePath("/app/growers");
+      revalidatePath("/app/yield-types");
+    }
+    revalidatePath("/app/package-types");
+    revalidatePath("/app/pallet-types");
+    return { status: "done", result: toDoneView(completed) };
+  } catch (error) {
+    console.error("pallet set import types failed", error instanceof Error ? error.name : "unknown");
+    return { status: "error", message: FAILED_MESSAGE };
+  }
+}
+
 function toDoneView(result: Extract<ImportPalletSetsResult, { ok: true }>): ImportDoneView {
   return {
     created: result.created.map((created) => ({
@@ -85,6 +132,22 @@ function toDoneView(result: Extract<ImportPalletSetsResult, { ok: true }>): Impo
       referenceNumber: waiting.referenceNumber,
       missingPackageTypes: [...waiting.missingPackageTypes],
       missingPalletTypes: [...waiting.missingPalletTypes],
+      parsed: {
+        fileName: waiting.parsed.fileName,
+        referenceNumber: waiting.parsed.referenceNumber,
+        revision: waiting.parsed.revision,
+        growerName: waiting.parsed.growerName,
+        kind: waiting.parsed.kind,
+        receivedOn: waiting.parsed.receivedOn,
+        pallets: waiting.parsed.pallets.map((pallet) => ({
+          palletNumber: pallet.palletNumber,
+          yieldName: pallet.yieldName,
+          packageTypeName: pallet.packageTypeName,
+          palletTypeName: pallet.palletTypeName,
+          packageAmount: pallet.packageAmount,
+          grossWeightGrams: pallet.grossWeightGrams,
+        })),
+      },
     })),
   };
 }

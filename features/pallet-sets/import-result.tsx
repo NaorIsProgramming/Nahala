@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { formatGramsAsKilograms } from "@/lib/kilograms";
 import { PALLET_KIND_LABELS } from "@/lib/pallet-sets/kinds";
 
+import { ImportTypesForm } from "./import-types-form";
 import type {
   ImportConflictView,
   ImportDoneView,
@@ -17,8 +18,9 @@ import type {
 const sectionClassName = "flex flex-col gap-2 rounded-lg border border-border bg-surface p-4";
 
 export function ImportResult({ result }: { result: ImportDoneView }): ReactNode {
-  const packageNames = unique(result.waiting.flatMap((file) => file.missingPackageTypes));
-  const palletNames = unique(result.waiting.flatMap((file) => file.missingPalletTypes));
+  const hasNewTypes = result.waiting.some(
+    (file) => file.missingPackageTypes.length > 0 || file.missingPalletTypes.length > 0,
+  );
 
   return (
     <div className="flex flex-col gap-3" aria-live="polite">
@@ -52,11 +54,8 @@ export function ImportResult({ result }: { result: ImportDoneView }): ReactNode 
           </ul>
         </section>
       ) : null}
-      {packageNames.length > 0 ? (
-        <NamedTypes title="סוגי אריזה חדשים" names={packageNames} />
-      ) : null}
-      {palletNames.length > 0 ? <NamedTypes title="סוגי משטח חדשים" names={palletNames} /> : null}
-      {result.waiting.length > 0 ? (
+      {hasNewTypes ? <ImportTypesForm waiting={result.waiting} /> : null}
+      {!hasNewTypes && result.waiting.length > 0 ? (
         <section className={sectionClassName}>
           <h2 className="text-base font-medium text-foreground">קבצים שממתינים לסוג חדש</h2>
           <ul className="flex flex-col gap-2">
@@ -205,22 +204,6 @@ function palletFieldText(field: ImportPalletField, value: string | number): stri
   return String(value);
 }
 
-function NamedTypes({ title, names }: { title: string; names: string[] }): ReactNode {
-  return (
-    <section className={sectionClassName}>
-      <h2 className="text-base font-medium text-foreground">{title}</h2>
-      <ul className="flex flex-col gap-1">
-        {names.map((name) => (
-          <li key={name} className="text-base text-foreground">
-            {name}
-          </li>
-        ))}
-      </ul>
-      <p className="text-base leading-normal text-muted">הסוג עדיין לא נוצר, ואין כאן שדות למילוי.</p>
-    </section>
-  );
-}
-
 function WaitingFile({ file }: { file: ImportWaitingView }): ReactNode {
   const names = [...file.missingPackageTypes, ...file.missingPalletTypes];
   return (
@@ -258,6 +241,3 @@ function MixedText({ value }: { value: string }): ReactNode {
   return value;
 }
 
-function unique(values: string[]): string[] {
-  return [...new Set(values)];
-}

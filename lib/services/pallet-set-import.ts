@@ -92,14 +92,35 @@ export async function importPalletSets(
     return batch;
   }
 
-  const skipped = [...batch.skipped];
-  const failed = [...batch.failed];
+  const classified = await classifyParsedSets(actor, batch.chosen);
+  return {
+    ok: true,
+    created: classified.created,
+    skipped: [...batch.skipped, ...classified.skipped],
+    failed: [...batch.failed, ...classified.failed],
+    conflicts: classified.conflicts,
+    waiting: classified.waiting,
+  };
+}
+
+export async function classifyParsedSets(
+  actor: Actor,
+  chosen: readonly ParsedAgrolineSet[],
+): Promise<{
+  created: ImportedPalletSet[];
+  skipped: ExcelImportNotice[];
+  failed: ExcelImportNotice[];
+  conflicts: PalletSetImportConflict[];
+  waiting: PalletSetImportWaiting[];
+}> {
+  const skipped: ExcelImportNotice[] = [];
+  const failed: ExcelImportNotice[] = [];
   const created: ImportedPalletSet[] = [];
   const conflicts: PalletSetImportConflict[] = [];
   const waiting: PalletSetImportWaiting[] = [];
-  const catalog = await loadCatalog(batch.chosen);
+  const catalog = await loadCatalog(chosen);
 
-  for (const parsed of batch.chosen) {
+  for (const parsed of chosen) {
     const outcome = await classifyChosen(actor, parsed, catalog);
     if (outcome.type === "created") {
       created.push(outcome.created);
@@ -114,7 +135,7 @@ export async function importPalletSets(
     }
   }
 
-  return { ok: true, created, skipped, failed, conflicts, waiting };
+  return { created, skipped, failed, conflicts, waiting };
 }
 
 type ClassifyOutcome =

@@ -49,12 +49,46 @@ export type ImportConflictView = {
   pallets: ImportPalletChangeView[];
 };
 
+export type ImportHeldPalletView = {
+  palletNumber: number;
+  yieldName: string;
+  packageTypeName: string;
+  palletTypeName: string;
+  packageAmount: number;
+  grossWeightGrams: number;
+};
+
+export type ImportHeldSetView = {
+  fileName: string;
+  referenceNumber: number;
+  revision: number;
+  growerName: string;
+  kind: "A" | "B" | "C";
+  receivedOn: string;
+  pallets: ImportHeldPalletView[];
+};
+
 export type ImportWaitingView = {
   fileName: string;
   referenceNumber: number;
   missingPackageTypes: string[];
   missingPalletTypes: string[];
+  parsed: ImportHeldSetView;
 };
+
+export type ImportTypesField =
+  | "name"
+  | "tareKilograms"
+  | "netWeightKilograms"
+  | "recommendedPackageAmount"
+  | "countsInGrowerInventory";
+
+export type ImportTypesActionState =
+  | { status: "idle" }
+  | { status: "error"; message: string; field?: ImportTypesField; section?: string }
+  | { status: "done"; result: ImportDoneView };
+
+export const idleImportTypesActionState: ImportTypesActionState = { status: "idle" };
 
 export type ImportCreatedView = {
   fileName: string;
